@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Keyboard skin">
+  <!-- charcoal case -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#2b2f38"/>
+  <!-- keycap body -->
+  <rect x="16" y="14" width="96" height="100" rx="22" fill="#f6f0e7"/>
+  <!-- keycap lower edge -->
+  <path d="M16 96h96v10a18 18 0 0 1-18 18H34a18 18 0 0 1-18-18z" fill="#dacdb8"/>
+  <!-- navy modifier key -->
+  <rect x="26" y="26" width="34" height="26" rx="8" fill="#414d66"/>
+  <!-- crimson accent key -->
+  <rect x="66" y="26" width="16" height="16" rx="5" fill="#c0392b"/>
+  <!-- mint esc key -->
+  <rect x="86" y="26" width="16" height="16" rx="5" fill="#3e8e6e"/>
+  <!-- gold spacebar -->
+  <rect x="26" y="62" width="76" height="24" rx="7" fill="#d9a32e"/>
+</svg>
