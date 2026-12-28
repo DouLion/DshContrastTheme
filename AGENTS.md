@@ -15,8 +15,10 @@
 | `index.js` | Host 半边。只提供一个可被插入的行，本身不画任何东西 |
 | `client.js` | Client 入口。解析选中的主题，套用它的 token / 样式 / DOM；并在「设置 → 通用」注册主题选择器 |
 | `client.palette.js` | 共用调色板。所有主题都从这儿取色，不自己造颜色 |
+| `client.roles.js` | **角色 → token 映射**。主题只写一张角色表，这里展开成 ~150 条 token |
+| `client.frame.js` | **深框架机制**。浅色墨色作用域、窗口按钮、活动胶囊——新主题直接复用 |
 | `client.themes.js` | 主题注册表。列出有哪些主题、按什么顺序、默认哪个 |
-| `client.theme-*.js` | 一个主题一个文件。`client.theme-navy-frame.js` 是唯一有内容的那份 |
+| `client.theme-*.js` | 一个主题一个文件。角色表 + 复用 `client.frame.js` |
 | `cordis.patch.yml` | 插入插件行 |
 | `locale/*.json` | 插件管理器显示的标题与描述 |
 | `docs/DETAIL.md` | 插件详情页 |
@@ -27,13 +29,32 @@
 
 1. 复制 `client.theme-original.js` 当模板，改名成 `client.theme-<name>.js`
 2. 里面 `chunk:` 与文件名一致，`id:` 用小写短横线
-3. 填 `tokens`（`{ '--token': { light, dark } }`）、`style`（CSS 字符串）、`mount`（返回清理函数的 DOM 挂载）——三者都可以省略
-4. 在 `client.themes.js` 里 `deps` 加一行、`require` 一行、`THEMES` 数组加一项
-5. 跑 `node scripts/check-themes.mjs`，它会在注册表与文件不一致时失败
+3. 写一张角色表，交给 `buildTokens()`；`deps` 里加 `./client.roles.js` 与 `./client.frame.js`
+4. 深色框架的主题再调 `frame.frameStyle()` 与 `frame.mountCaptions()`
+5. 在 `client.themes.js` 里 `deps` 加一行、`require` 一行、`THEMES` 数组加一项
+6. 跑 `node scripts/check-themes.mjs`
 
-**不要**在 `client.js` 里加主题。入口保持薄，加主题不该碰到它。
+**不要**在 `client.js` 里加主题，也**不要**手写 ~150 条 token —— 那是 `client.roles.js` 的活。
 
 选择器会自动跟上：它直接遍历 `THEMES`，不需要额外登记。
+
+### 角色表长什么样
+
+| 角色 | 含义 |
+| --- | --- |
+| `field` / `fieldHi` / `fieldLow` / `fieldDeep` | 正文底与它的上下层。**护眼的那层就是 `field`** |
+| `frame` / `frameDeep` | 侧栏与标题栏条 |
+| `text` / `textSoft` / `textMute` / `textFaint` | 正文上的文字三档 |
+| `error` / `warn` / `success` / `info` | 状态色 |
+| `brand` / `gold` / `teal` | 强调色。`gold` 兼作焦点环与选中 |
+| `code` / `codeBanner` | 代码块 |
+| `menu` | 菜单、工具提示、Toast |
+| `border` / `borderFaint` / `borderStrong` | 细线，rgba 字符串 |
+| `hover` / `hoverStrong` | 悬停底色 |
+
+每个角色都是 `{ light, dark }` 成对，所以一套主题同时服务浅色与深色。
+
+深色框架的主题还要给 `client.frame.js` 一份 `ink`：`{ base, soft, mute, faint, dark, link, solid, scroll*, card, menu, creamLight, creamDark }`。
 
 ## 硬约束（踩过的坑）
 

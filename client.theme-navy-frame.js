@@ -21,9 +21,10 @@
 window.__ModuleLoader__.load({
   id: 'dsh-contrast-theme',
   chunk: 'client.theme-navy-frame.js',
-  deps: ['./client.palette.js'],
+  deps: ['./client.palette.js', './client.frame.js'],
   factory(require) {
     const { CREAM, NAVY, RED, GOLD, MINT, INK, DARK, ON_NAVY, pair, both } = require('./client.palette.js')
+    const frame = require('./client.frame.js')
 
     const CT = { base: '#f2ebe1', soft: '#c3c6cc', mute: '#8a8f98' }
 
@@ -200,142 +201,81 @@ window.__ModuleLoader__.load({
     /* Ink for the navy block. Declared on the subtree, so every token-driven
      * colour inside it (wordmark, footer, section headers, hover fills) picks
      * the light value up without naming a single hashed class. */
-    const NAVY_INK = [
-      '--dsw-alias-label-primary: ' + ON_NAVY.base,
-      '--dsw-alias-label-secondary: ' + ON_NAVY.soft,
-      '--dsw-alias-label-tertiary: ' + ON_NAVY.mute,
-      '--dsw-alias-label-caption: ' + ON_NAVY.mute,
-      '--dsw-alias-label-dimmed: ' + ON_NAVY.faint,
-      /* the version chip paints its own background with the primary ink, so
-       * its text needs the dark ink back */
-      '--dsw-alias-label-primary-inverted: ' + INK.base,
-      '--dsw-alias-label-primary-dimmed: ' + ON_NAVY.soft,
-      '--dsw-alias-label-deep-diving: ' + ON_NAVY.soft,
-      '--dsw-alias-brand-primary: ' + ON_NAVY.base,
-      '--dsw-alias-brand-text: ' + ON_NAVY.base,
-      /* the update chip derives its border, fill and label from this one */
-      '--dsw-alias-brand-primary-new-colorprimary-new-color: ' + GOLD.hi,
-      '--dsw-alias-link: #a8c4e8',
-      '--dsw-alias-border-l1: rgba(242, 235, 225, 0.08)',
-      '--dsw-alias-border-l2: rgba(242, 235, 225, 0.14)',
-      '--dsw-alias-border-l3: rgba(242, 235, 225, 0.18)',
-      '--dsw-alias-border-l4: rgba(242, 235, 225, 0.24)',
-      '--dsw-alias-border-selected: ' + ON_NAVY.mute,
-      '--dsw-alias-interactive-bg-hover: rgba(242, 235, 225, 0.10)',
-      '--dsw-alias-interactive-bg-active: rgba(242, 235, 225, 0.18)',
-      '--dsw-alias-interactive-bg-hover-solid: ' + NAVY.base,
-      '--dsw-alias-button-ghost-active-fill: rgba(242, 235, 225, 0.14)',
-      '--dsw-alias-button-ghost-active-hover: rgba(242, 235, 225, 0.20)',
-      '--dsw-alias-button-ghost-active-border: rgba(242, 235, 225, 0.30)',
-      '--dsw-alias-scrollbar-bg-l1: #5a6478',
-      '--dsw-alias-scrollbar-bg-l2: #4a5468',
-      '--dsw-alias-scrollbar-hover-l1: #6b7688',
-      '--dsw-alias-scrollbar-hover-l2: #7b8698',
-      '--dsw-alias-card-fill: #3a4459',
-      '--dsw-alias-card-fill-hover: ' + NAVY.base,
-      '--dsw-alias-hovercard-bg: #2a2f37',
-      '--dsw-alias-hovercard-label-primary: ' + ON_NAVY.base,
-      '--dsw-alias-hovercard-label-secondary: ' + ON_NAVY.soft,
-      '--dsw-alias-hovercard-label-tertiary: ' + ON_NAVY.mute,
-      '--dsw-alias-menu-surface-fill: rgba(48, 53, 62, 0.94)',
-      '--dsw-specific-menu: rgba(48, 53, 62, 0.94)',
-      '--dsw-specific-tip: #2c313a',
-    ].join(';');
 
-    /* Cream-filled controls inside the navy column keep dark ink. */
-    const CREAM_INK = [
-      '--dsw-alias-label-primary: ' + INK.base,
-      '--dsw-alias-label-secondary: ' + INK.soft,
-      '--dsw-alias-label-tertiary: ' + INK.mute,
-      '--dsw-alias-label-caption: ' + INK.mute,
-      '--dsw-alias-label-dimmed: ' + INK.faint,
-      '--dsw-alias-brand-primary: ' + NAVY.base,
-      '--dsw-alias-brand-text: ' + NAVY.base,
-      '--dsw-alias-link: #3a5a8c',
-      '--dsw-alias-border-l1: rgba(62, 74, 99, 0.08)',
-      '--dsw-alias-border-l2: rgba(62, 74, 99, 0.14)',
-      '--dsw-alias-border-l3: rgba(62, 74, 99, 0.18)',
-      '--dsw-alias-border-l4: rgba(62, 74, 99, 0.24)',
-      '--dsw-alias-interactive-bg-hover: rgba(62, 74, 99, 0.08)',
-      '--dsw-alias-interactive-bg-active: rgba(62, 74, 99, 0.14)',
-      '--dsw-alias-interactive-bg-hover-solid: #e0d4c2',
-      '--dsw-alias-scrollbar-bg-l1: #c9bfae',
-      '--dsw-alias-scrollbar-bg-l2: #b4a894',
-      '--dsw-alias-scrollbar-hover-l1: #a89c88',
-      '--dsw-alias-scrollbar-hover-l2: #948874',
-    ].join(';');
+    /* The dark-frame machinery is shared; this theme only supplies its ink. */
+    const INK_ON_NAVY = {
+      base: ON_NAVY.base,
+      soft: ON_NAVY.soft,
+      mute: ON_NAVY.mute,
+      faint: ON_NAVY.faint,
+      dark: INK.base,
+      link: '#a8c4e8',
+      solid: NAVY.base,
+      scroll: '#5a6478',
+      scrollDeep: '#4a5468',
+      scrollHover: '#6b7688',
+      scrollHoverDeep: '#7b8698',
+      card: '#2a2f37',
+      menu: 'rgba(48, 53, 62, 0.94)',
+      /* light-filled controls inside the dark column keep dark ink in the
+       * light palette, and light ink in the dark one */
+      creamLight: [
+        '--dsw-alias-label-primary: ' + INK.base,
+        '--dsw-alias-label-secondary: ' + INK.soft,
+        '--dsw-alias-label-tertiary: ' + INK.mute,
+        '--dsw-alias-label-caption: ' + INK.mute,
+        '--dsw-alias-label-dimmed: ' + INK.faint,
+        '--dsw-alias-brand-primary: ' + NAVY.base,
+        '--dsw-alias-brand-text: ' + NAVY.base,
+        '--dsw-alias-link: #3a5a8c',
+        '--dsw-alias-border-l1: rgba(62, 74, 99, 0.08)',
+        '--dsw-alias-border-l2: rgba(62, 74, 99, 0.14)',
+        '--dsw-alias-border-l3: rgba(62, 74, 99, 0.18)',
+        '--dsw-alias-border-l4: rgba(62, 74, 99, 0.24)',
+        '--dsw-alias-interactive-bg-hover: rgba(62, 74, 99, 0.08)',
+        '--dsw-alias-interactive-bg-active: rgba(62, 74, 99, 0.14)',
+        '--dsw-alias-interactive-bg-hover-solid: #e0d4c2',
+        '--dsw-alias-scrollbar-bg-l1: #c9bfae',
+        '--dsw-alias-scrollbar-bg-l2: #b4a894',
+        '--dsw-alias-scrollbar-hover-l1: #a89c88',
+        '--dsw-alias-scrollbar-hover-l2: #948874',
+      ].join(';'),
+      creamDark: [
+        '--dsw-alias-label-primary: ' + CT.base,
+        '--dsw-alias-label-secondary: ' + CT.soft,
+        '--dsw-alias-label-tertiary: ' + CT.mute,
+        '--dsw-alias-label-caption: ' + CT.mute,
+        '--dsw-alias-label-dimmed: ' + ON_NAVY.faint,
+        '--dsw-alias-brand-primary: ' + ON_NAVY.base,
+        '--dsw-alias-brand-text: ' + ON_NAVY.base,
+        '--dsw-alias-link: #a8c4e8',
+        '--dsw-alias-border-l1: rgba(242, 235, 225, 0.08)',
+        '--dsw-alias-border-l2: rgba(242, 235, 225, 0.14)',
+        '--dsw-alias-border-l3: rgba(242, 235, 225, 0.18)',
+        '--dsw-alias-border-l4: rgba(242, 235, 225, 0.24)',
+        '--dsw-alias-interactive-bg-hover: rgba(242, 235, 225, 0.10)',
+        '--dsw-alias-interactive-bg-active: rgba(242, 235, 225, 0.18)',
+        '--dsw-alias-interactive-bg-hover-solid: ' + NAVY.base,
+        '--dsw-alias-scrollbar-bg-l1: #5a6478',
+        '--dsw-alias-scrollbar-bg-l2: #4a5468',
+        '--dsw-alias-scrollbar-hover-l1: #6b7688',
+        '--dsw-alias-scrollbar-hover-l2: #7b8698',
+      ].join(';'),
+    }
 
-    const SKIN_CSS = [
-      /* 1. the navy column: sidebar, wordmark, footer, menus opened from it */
-      '[class*="sidebarCol"] { ' + NAVY_INK + '; }',
-      /* 2. cream-filled controls inside it keep dark ink */
-      '[class*="sidebarCol"] [class*="newSession"] { ' + CREAM_INK + '; }',
-      /* 3. the Windows caption menu lives in an open shadow root on body;
-       *    custom properties inherit across the shadow boundary */
-      '[data-windows-menu] { ' + NAVY_INK + '; }',
-      /* 4. the shell samples this hidden probe to colour the native caption
-       *    symbols; the probe carries the sidebar fill in its inline style.
-       *    Both channels go fully transparent so the native caption paints
-       *    nothing: the strip keeps the web content's own navy, and the three
-       *    coloured glyphs below are drawn in the page instead. */
-      '[style*="--dsw-specific-sidebar-fill"] {',
-      '  background-color: transparent !important;',
-      '  color: transparent !important;',
-      '}',
-      /* 5. the wordmark rides the text ink, so give the mark the one warm accent */
-      '[class*="sidebarCol"] [class*="brandMark"] { color: ' + GOLD.hi + '; }',
-      /* 6. the session panel toggle carries the running-work island; the
-       *    keyboard's mint marks live work, as it marks the ESC key */
-      '[data-session-panel-toggle][data-running] { color: ' + MINT.hi + ' !important; }',
-      /* 7. the three window buttons, drawn in the page because Windows offers
-       *    one symbol colour for all of them */
-      '[data-keyboard-skin-captions] {',
-      '  position: fixed; top: 0; right: 0;',
-      '  height: var(--dsh-windows-titlebar-height, 40px);',
-      '  display: flex; align-items: center;',
-      '  z-index: 2147483646; pointer-events: none;',
-      '  -webkit-app-region: no-drag;',
-      '}',
-      '[data-keyboard-skin-captions] > span {',
-      '  width: 46px; height: 100%; display: grid; place-items: center;',
-      '}',
-      'html:not([data-windows-titlebar]) [data-keyboard-skin-captions],',
-      'html[data-fullscreen] [data-keyboard-skin-captions] { display: none; }',
-    ].join('\n');
-
-    /* The three window buttons, drawn in the page. Windows exposes a single
-     * symbol colour for the whole caption, so the native glyphs are made
-     * transparent and these sit in their place: mint for minimise, gold for
-     * maximise, crimson for close — the keyboard's three accent keys. */
-    const CAPTION_GLYPHS = [
-      { name: 'minimise', color: MINT.hi, body: '<path d="M0.5 5.5h9" />' },
-      { name: 'maximise', color: GOLD.hi, body: '<rect x="0.5" y="0.5" width="9" height="9" rx="0.5" fill="none" />' },
-      { name: 'close', color: RED.hi, body: '<path d="M0.5 0.5l9 9M9.5 0.5l-9 9" />' },
-    ];
-
-    const mountCaptions = () => {
-      if (document.body === null) return () => {};
-      const host = document.createElement('div');
-      host.setAttribute('data-keyboard-skin-captions', '');
-      host.setAttribute('aria-hidden', 'true');
-      for (const glyph of CAPTION_GLYPHS) {
-        const cell = document.createElement('span');
-        cell.setAttribute('data-caption', glyph.name);
-        cell.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" '
-          + 'stroke="' + glyph.color + '" stroke-width="1" stroke-linecap="round">'
-          + glyph.body + '</svg>';
-        host.append(cell);
-      }
-      document.body.append(host);
-      return () => { host.remove(); };
-    };
+    const STYLE = frame.frameStyle({
+      ink: INK_ON_NAVY,
+      accents: { minimize: MINT.hi, maximize: GOLD.hi, close: RED.hi },
+      mark: GOLD.hi,
+      activity: MINT.hi,
+    })
 
     return {
       id: 'navy-frame',
       label: 'Navy frame',
       tokens: TOKENS,
-      style: SKIN_CSS,
-      mount: mountCaptions,
+      style: STYLE,
+      mount: frame.mountCaptions({ minimize: MINT.hi, maximize: GOLD.hi, close: RED.hi }),
     }
   },
 })

@@ -1,7 +1,7 @@
 {
   "name": "dsh-contrast-theme",
-  "version": "1.2.0",
-  "description": "A DeepSeek Harness theme collection modelled on a cream, navy, crimson, gold and mint mechanical keyboard, with a Settings picker and an original-palette escape hatch.",
+  "version": "1.3.0",
+  "description": "A DeepSeek Harness theme collection: a navy keyboard palette, Catppuccin and Gruvbox, each in a light and a dark variant, with a Settings picker and an original-palette escape hatch.",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
@@ -12,9 +12,13 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./client.palette.js": "./client.palette.js",
+    "./client.roles.js": "./client.roles.js",
+    "./client.frame.js": "./client.frame.js",
     "./client.themes.js": "./client.themes.js",
     "./client.theme-original.js": "./client.theme-original.js",
     "./client.theme-navy-frame.js": "./client.theme-navy-frame.js",
+    "./client.theme-catppuccin.js": "./client.theme-catppuccin.js",
+    "./client.theme-gruvbox.js": "./client.theme-gruvbox.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -22,6 +26,8 @@
     "index.js",
     "client.js",
     "client.palette.js",
+    "client.roles.js",
+    "client.frame.js",
     "client.themes.js",
     "client.theme-*.js",
     "cordis.patch.yml",
