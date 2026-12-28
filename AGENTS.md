@@ -1,0 +1,133 @@
+# AGENTS.md
+
+给在这个仓库里干活的人与 agent 的说明。先读 `README.md` 了解它是什么，再读这一份了解怎么改。
+
+## 它是什么
+
+一个 DeepSeek Harness（DSH）的**主题合集**包。DSH 的界面由一层别名 token 驱动，这个包通过主题的 `overrideTokens` 接口叠一层覆盖，把界面换成机械键盘的配色。
+
+**借鉴的是配色语法，不是键帽形状**：奶白是**面**，藏青是**框**，正红 / 姜黄 / 薄荷绿是**点**——各只占一两处，铺开就俗。
+
+## 目录
+
+| 路径 | 作用 |
+| --- | --- |
+| `index.js` | Host 半边。只提供一个可被插入的行，本身不画任何东西 |
+| `client.js` | Client 入口。解析选中的主题，套用它的 token / 样式 / DOM；并在「设置 → 通用」注册主题选择器 |
+| `client.palette.js` | 共用调色板。所有主题都从这儿取色，不自己造颜色 |
+| `client.themes.js` | 主题注册表。列出有哪些主题、按什么顺序、默认哪个 |
+| `client.theme-*.js` | 一个主题一个文件。`client.theme-navy-frame.js` 是唯一有内容的那份 |
+| `cordis.patch.yml` | 插入插件行 |
+| `locale/*.json` | 插件管理器显示的标题与描述 |
+| `docs/DETAIL.md` | 插件详情页 |
+| `docs/shots/` | README 与详情页引用的截图 |
+| `scripts/check-themes.mjs` | 主题注册表一致性检查，打包前必跑 |
+
+## 加一个主题
+
+1. 复制 `client.theme-original.js` 当模板，改名成 `client.theme-<name>.js`
+2. 里面 `chunk:` 与文件名一致，`id:` 用小写短横线
+3. 填 `tokens`（`{ '--token': { light, dark } }`）、`style`（CSS 字符串）、`mount`（返回清理函数的 DOM 挂载）——三者都可以省略
+4. 在 `client.themes.js` 里 `deps` 加一行、`require` 一行、`THEMES` 数组加一项
+5. 跑 `node scripts/check-themes.mjs`，它会在注册表与文件不一致时失败
+
+**不要**在 `client.js` 里加主题。入口保持薄，加主题不该碰到它。
+
+选择器会自动跟上：它直接遍历 `THEMES`，不需要额外登记。
+
+## 硬约束（踩过的坑）
+
+### Client 半边的求值环境
+
+`client.js` 与 `client.*.js` 由 DSH 的模块系统在 realm 里求值，**不是原生 ES 模块**：
+
+- **不能用 `import` 语句**，只能用 `require('./client.<name>.js')`
+- 被 `require` 的文件必须以 `client.<name>.js` 命名，并在请求方的 `deps` 里登记
+- 每个 chunk 自己也要 `window.__ModuleLoader__.load({ id, chunk, factory })` 注册
+- `id` 是**包名**（`dsh-contrast-theme`），不是主题 id
+
+### 侧栏的墨色必须作用域化
+
+侧栏刷成藏青后，一个全局文字 token 会同时压住奶白正文和藏青侧栏——深色字在藏青上看不见。
+
+所以浅色墨色**不是全局改的**，而是声明在子树上：
+
+- `[class*="sidebarCol"]` —— 侧栏整列，含字标、页脚、从它弹出的菜单
+- `[data-windows-menu]` —— 桌面壳用 `attachShadow({mode:"open"})` 挂在 `body` 上的标题栏菜单；自定义属性**穿透 shadow 边界**继承
+- `[style*="--dsw-specific-sidebar-fill"]` —— 桌面壳用来给原生标题栏按钮取色的隐藏探针
+
+奶油色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回深色，避免浅字压浅底。
+
+**不要**用哈希类名选择器。CSS module 的类名在运行时才哈希，`[class*="sidebarCol"]` 这种子串匹配才稳。
+
+### 三原色窗口按钮
+
+Windows 的 `titleBarOverlay` 只接受**一个** `symbolColor`，三个按钮共用一个颜色，API 层面无法分别上色。
+
+做法：把原生符号的两个通道都置为 `transparent`，再在网页层用 `position: fixed` 画三个字形钉在右上角，`pointer-events: none` 让点击穿透给原生按钮。
+
+位置按 125% 缩放实测对齐：三格各 46 CSS px，右起中心 23 / 69 / 115 px，垂直中心 20 px。**改 DPI 或改标题栏高度要重新量。**
+
+### 主题选择走 localStorage，不走行 config
+
+**Client 模块拿不到自己那行的 `config`** —— `apply(ctx, config)` 收到的 `config` 是 `{}`。这一点实测过：在入口里把收到的 config 打到页面上，永远是空对象。
+
+所以选择存在 `localStorage` 的 `dsh-contrast-theme` 键里，选择器在「设置 → 通用」注册一行（`settings.general.item` 槽位），改完立刻重新套用，**不需要刷新页面**。
+
+**不要**在 `index.js` 里加 `Config`  schema 去做选择器 —— 那会做出一个点了没反应的下拉框。Host 半边保持空实现。
+
+### 主题注册表只有一份
+
+`client.themes.js` 是主题清单的唯一来源：`deps`、`require`、`THEMES` 三处必须同步。`scripts/check-themes.mjs` 会校验它们与 `client.theme-*.js` 文件是否对得上——**加主题后必跑**。
+
+## 验证
+
+```bash
+node scripts/check-themes.mjs          # 注册表与主题文件一致性
+node --check client.js                 # 语法（每个 .js 都该过）
+```
+
+装到本地 DSH 里看效果：
+
+1. **插件 → 添加插件**，选这个目录
+2. **设置 → 外观** 保持你惯用的浅色或深色
+3. **设置 → 通用** 里应该有一行「主题」，带一个下拉框
+4. 切到 `original`，界面应当**完全回到默认**——这是「原始配置可以用」的验收标准
+5. 切回 `navy-frame`，应当立刻恢复，**不需要刷新**
+
+## 发布
+
+发版流程（`vX.Y.Z` 是版本号）：
+
+```bash
+# 1. 改 package.json 的 version
+# 2. 跑检查
+node scripts/check-themes.mjs
+# 3. 打包（产出 dsh-contrast-theme-X.Y.Z.tgz）
+npm pack
+# 4. 提交并打标签
+git add -A && git commit -m "Release vX.Y.Z"
+git tag vX.Y.Z && git push origin master --tags
+# 5. 建 release 并上传 tgz
+gh release create vX.Y.Z dsh-contrast-theme-X.Y.Z.tgz --generate-notes
+```
+
+安装与升级都走 release 资产：
+
+```
+https://github.com/DouLion/DshContrastTheme/releases/download/vX.Y.Z/dsh-contrast-theme-X.Y.Z.tgz
+```
+
+在 DSH 里 **插件 → 添加插件** 粘贴这个 URL 即可安装；升级就是换个版本号重装。
+
+## 已知未验证
+
+- **深色模式**下的侧栏墨色作用域与三原色窗口按钮未实测——切换主题需要操作宿主窗口
+- **窗口按钮的点击**未自动化验证：PostMessage 到不了 DWM 的非客户区，那次测试是假阴性
+
+## 约定
+
+- 提交信息用英文，正文说清**为什么**，不重复 diff 里看得见的东西
+- 一个提交只做一件事
+- 改配色改 `client.palette.js` 或对应主题文件，**不要**在 `client.js` 里硬编码颜色
+- 新增文件记得同步 `package.json` 的 `files` 与 `exports`

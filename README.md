@@ -19,9 +19,24 @@
 
 ## 安装
 
-在 DSH 里 **插件 → 添加插件**，选这个目录；或者把仓库克隆到本地后指向它。
+**插件 → 添加插件**，粘贴 release 资产地址：
 
-安装后在 **设置 → 外观** 里保持你惯用的浅色或深色即可，皮肤自动叠加生效。停用插件即完整还原。
+```
+https://github.com/DouLion/DshContrastTheme/releases/download/v1.2.0/dsh-contrast-theme-1.2.0.tgz
+```
+
+升级就是换个版本号重装。本地开发可以直接选目录。
+
+## 切换主题
+
+装好后 **设置 → 通用** 里多一行「主题」，下拉框里是当前合集里的所有主题：
+
+- **Navy frame** —— 藏青侧栏那套（默认）
+- **Original** —— DSH 自带配色，等于没装插件
+
+切换**即时生效，不用刷新页面**。选择记在 `localStorage` 的 `dsh-contrast-theme` 键里。
+
+> 为什么不用插件行的 `config`：Client 模块拿不到自己那行的配置，`apply(ctx, config)` 收到的 `config` 恒为 `{}`。这一点实测过，所以选择走 `localStorage`。
 
 ## 它做了什么
 
