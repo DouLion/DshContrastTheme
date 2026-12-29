@@ -79,6 +79,14 @@
 
 奶油色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回深色，避免浅字压浅底。
 
+### 代码面板的墨色也要作用域化
+
+基础样式只在 `:root` 上声明 `--shiki-foreground: var(--dsw-alias-label-primary)`，而 `--dsw-alias-label-primary` 是声明在 `body` 上的——`:root` 上取不到，这个声明在计算值时失效，代码块文字实际继承 `.block` 的墨色（跟「外观」走）。所以只要主题把代码面板刷得跟基础配色不一致，墨色就得自己管：
+
+- 深框架主题在**两种**外观下都把代码面板刷深，浅色外观下基础墨色还是深墨色 → 黑字压深底；
+- `client.frame.js` 的 `codeBlockInk({ light, dark })` 在代码面板子树（`.md-code-block`、`[data-diff]`、`[data-read]`）重声明 `--dsw-alias-label-*` 与 `--shiki-*`（含语法配色）；
+- 面板是浅色还是深色，由 `surface: 'light' | 'dark'` 决定用哪套语法配色，别在主题文件里手写 `--shiki-*`。
+
 ### 标题栏的原生弹出菜单（改不了，别在这里折腾）
 
 「应用 / 编辑」点开的下拉是 Electron 原生 `Menu.popup`，不在 DOM 里，**CSS token 改不了它的颜色**；Electron 也没有改菜单背景色的接口（`Menu.setHighlightColors` 只改悬停高亮）。桌面 preload 只把 `html[data-ds-theme-source]` 镜像到 `nativeTheme.themeSource`，所以它只跟浅 / 深两档，即跟「设置 → 外观」，不跟主题。

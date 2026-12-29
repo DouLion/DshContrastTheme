@@ -270,11 +270,18 @@ window.__ModuleLoader__.load({
       activity: MINT.hi,
     })
 
+    /* The code panel is slate in both palettes, so the ink inside it is cream
+     * in both; the base sheet's `:root` `--shiki-foreground` would stay dark. */
+    const CODE_INK = frame.codeBlockInk({
+      light: { surface: 'dark', ink: CT },
+      dark: { surface: 'dark', ink: CT },
+    })
+
     return {
       id: 'navy-frame',
       label: 'Navy frame',
       tokens: TOKENS,
-      style: STYLE,
+      style: STYLE + '\n' + CODE_INK,
       mount: frame.mountCaptions({ minimize: MINT.hi, maximize: GOLD.hi, close: RED.hi }),
     }
   },

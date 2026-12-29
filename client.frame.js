@@ -155,6 +155,75 @@ window.__ModuleLoader__.load({
       return () => { host.remove() }
     }
 
-    return { inkTokens, frameStyle, mountCaptions }
+    /** Syntax colours for a pale code panel; mirrors the base `--shiki-*` sheet. */
+    const SYNTAX_ON_LIGHT = {
+      constant: '#1c7ed6', string: '#2f9e44', comment: '#868e96', keyword: '#d6336c',
+      parameter: '#e8590c', function: '#6741d9', stringExpression: '#2b8a3e',
+      punctuation: '#495057', link: '#1971c2',
+    }
+
+    /** Syntax colours for a slate code panel; the base sheet's dark half. */
+    const SYNTAX_ON_DARK = {
+      constant: '#4dabf7', string: '#69db7c', comment: '#adb5bd', keyword: '#faa2c1',
+      parameter: '#ffa94d', function: '#b197fc', stringExpression: '#8ce99a',
+      punctuation: '#ced4da', link: '#74c0fc',
+    }
+
+    /**
+     * One code-block ink rule.
+     * @param selector - where the ink applies.
+     * @param surface - `'light'` or `'dark'`, which syntax palette to use.
+     * @param ink - `{ base, soft, mute }` text colours for that panel.
+     * @returns the rule text.
+     */
+    const codeBlockRule = (selector, surface, ink) => {
+      const syntax = surface === 'dark' ? SYNTAX_ON_DARK : SYNTAX_ON_LIGHT
+      return [
+        selector + ' {',
+        '  --dsw-alias-label-primary: ' + ink.base + ';',
+        '  --dsw-alias-label-secondary: ' + ink.soft + ';',
+        '  --dsw-alias-label-tertiary: ' + ink.mute + ';',
+        '  --dsw-alias-label-caption: ' + ink.mute + ';',
+        '  --dsw-alias-label-dimmed: ' + ink.mute + ';',
+        '  --shiki-foreground: ' + ink.base + ';',
+        '  --shiki-token-constant: ' + syntax.constant + ';',
+        '  --shiki-token-string: ' + syntax.string + ';',
+        '  --shiki-token-comment: ' + syntax.comment + ';',
+        '  --shiki-token-keyword: ' + syntax.keyword + ';',
+        '  --shiki-token-parameter: ' + syntax.parameter + ';',
+        '  --shiki-token-function: ' + syntax.function + ';',
+        '  --shiki-token-string-expression: ' + syntax.stringExpression + ';',
+        '  --shiki-token-punctuation: ' + syntax.punctuation + ';',
+        '  --shiki-token-link: ' + syntax.link + ';',
+        '}',
+      ].join('\n')
+    }
+
+    /**
+     * Ink for the code block subtree, one rule per palette.
+     *
+     * The base sheet declares `--shiki-foreground: var(--dsw-alias-label-primary)`
+     * on `:root` only, so it keeps the light palette's ink whatever the body
+     * selects: code text stays dark even on a slate panel. A theme whose code
+     * block does not follow the base palette has to re-declare the ink (and the
+     * syntax colours) on the block itself. `md-code-block` is the stable,
+     * un-hashed class the markdown code block always carries.
+     * @param surfaces - per-palette panel kind and ink: `{ light, dark }`,
+     *   each `{ surface: 'light' | 'dark', ink: { base, soft, mute } }`.
+     * @returns the two rules.
+     */
+    /**
+     * The code surfaces a theme paints: the markdown fence (`md-code-block` is
+     * the un-hashed class the fence always carries) and the tool blocks, which
+     * share the same code-panel tokens and expose these data attributes.
+     */
+    const CODE_SURFACES = ['.md-code-block', '[data-diff]', '[data-read]']
+
+    const codeBlockInk = ({ light, dark }) => [
+      codeBlockRule(CODE_SURFACES.join(', '), light.surface, light.ink),
+      codeBlockRule(CODE_SURFACES.map((surface) => 'body[data-ds-dark-theme] ' + surface).join(', '), dark.surface, dark.ink),
+    ].join('\n')
+
+    return { inkTokens, frameStyle, mountCaptions, codeBlockInk }
   },
 })

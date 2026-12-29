@@ -134,11 +134,18 @@ window.__ModuleLoader__.load({
 
     const ACCENTS = { minimize: LIGHT.green, maximize: LIGHT.yellow, close: LIGHT.red }
 
+    /* Code panels follow the palette here, but the base `:root` keeps the
+     * light ink for `--shiki-foreground`, so each half needs its own. */
+    const CODE_INK = frame.codeBlockInk({
+      light: { surface: 'light', ink: { base: LIGHT.fg1, soft: LIGHT.fg2, mute: LIGHT.fg3 } },
+      dark: { surface: 'dark', ink: { base: DARK.fg1, soft: DARK.fg3, mute: DARK.fg4 } },
+    })
+
     return {
       id: 'gruvbox',
       label: 'Gruvbox',
       tokens: TOKENS,
-      style: frame.frameStyle({ ink: INK, accents: ACCENTS, mark: LIGHT.purple, activity: LIGHT.aqua }),
+      style: frame.frameStyle({ ink: INK, accents: ACCENTS, mark: LIGHT.purple, activity: LIGHT.aqua }) + '\n' + CODE_INK,
       mount: frame.mountCaptions(ACCENTS),
     }
   },

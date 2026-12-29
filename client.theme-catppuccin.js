@@ -137,11 +137,18 @@ window.__ModuleLoader__.load({
 
     const ACCENTS = { minimize: LATTE.green, maximize: LATTE.yellow, close: LATTE.red }
 
+    /* Code panels follow the palette here, but the base `:root` keeps the
+     * light ink for `--shiki-foreground`, so each half needs its own. */
+    const CODE_INK = frame.codeBlockInk({
+      light: { surface: 'light', ink: { base: LATTE.text, soft: LATTE.subtext1, mute: LATTE.subtext0 } },
+      dark: { surface: 'dark', ink: { base: MOCHA.text, soft: MOCHA.subtext1, mute: MOCHA.subtext0 } },
+    })
+
     return {
       id: 'catppuccin',
       label: 'Catppuccin',
       tokens: TOKENS,
-      style: frame.frameStyle({ ink: INK, accents: ACCENTS, mark: LATTE.mauve, activity: LATTE.teal }),
+      style: frame.frameStyle({ ink: INK, accents: ACCENTS, mark: LATTE.mauve, activity: LATTE.teal }) + '\n' + CODE_INK,
       mount: frame.mountCaptions(ACCENTS),
     }
   },
