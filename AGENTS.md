@@ -132,20 +132,26 @@ node --check client.js                 # 语法（每个 .js 都该过）
 
 ## 发布
 
-发版流程（`vX.Y.Z` 是版本号）：
+**提交推送和发版分开**：改完就 `git add -A && git commit && git push`（这一步自己决定，不用问）；
+**`npm pack`、打 tag、`gh release create` 必须等用户确认后才能做**，不要在同一轮里顺手发出去。
+
+用户确认后的发版流程（`vX.Y.Z` 是版本号）：
 
 ```bash
-# 1. 改 package.json 的 version
+# 1. 改 package.json 的 version（未确认前不要动版本号）
 # 2. 跑检查
 node scripts/check-themes.mjs
 # 3. 打包（产出 dsh-contrast-theme-X.Y.Z.tgz）
 npm pack
-# 4. 提交并打标签
+# 4. 提交版本号并打标签
 git add -A && git commit -m "Release vX.Y.Z"
 git tag vX.Y.Z && git push origin master --tags
 # 5. 建 release 并上传 tgz
 gh release create vX.Y.Z dsh-contrast-theme-X.Y.Z.tgz --generate-notes
 ```
+
+本地开发时插件是 link 安装的，改完 `client.*.js` 只需提交推送 + 让页面重新加载（Ctrl+R）即可验证，
+**不需要**为了验证去打包发版。
 
 安装与升级都走 release 资产：
 
