@@ -94,7 +94,7 @@ Gruvbox 官方的 Light / Dark。和 Catppuccin 正好相反的方向：暖棕�
 
 浅色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回来，浅色 / 深色各一份，避免浅字压浅底。
 
-标题栏「应用」「编辑」点开后的下拉是 Electron 原生菜单，不在 DOM 里，CSS token 够不着。深框架主题生效时会把 `html[data-ds-theme-source]` 钉成 `dark`，让桌面壳把 Electron `nativeTheme` 切到深色；切回 `original` 或卸载插件时恢复。DSH 外观选「跟随系统」时不钉，菜单继续跟系统。
+标题栏「应用」「编辑」点开后的下拉是 Electron 原生菜单，不在 DOM 里，CSS token 够不着；Electron 也没提供改菜单背景色的接口（`Menu.setHighlightColors` 只改悬停高亮）。它只能跟浅 / 深两档，所以菜单颜色跟着「设置 → 外观」走，不跟主题：外观浅色是白菜单，外观深色是黑菜单。
 
 ### 3. 三原色窗口按钮
 

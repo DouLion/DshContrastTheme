@@ -143,7 +143,6 @@ window.__ModuleLoader__.load({
       tokens: TOKENS,
       style: frame.frameStyle({ ink: INK, accents: ACCENTS, mark: LATTE.mauve, activity: LATTE.teal }),
       mount: frame.mountCaptions(ACCENTS),
-      nativeTheme: 'dark',
     }
   },
 })

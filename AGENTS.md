@@ -79,13 +79,11 @@
 
 奶油色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回深色，避免浅字压浅底。
 
-### 标题栏的原生弹出菜单
+### 标题栏的原生弹出菜单（改不了，别在这里折腾）
 
-「应用 / 编辑」点开的下拉是 Electron 原生 `Menu.popup`，不在 DOM 里，**CSS token 改不了它的颜色**。桌面 preload 只把 `html[data-ds-theme-source]` 镜像到 `nativeTheme.themeSource`，所以深色框架主题（`nativeTheme: 'dark'`）由 `client.js` 的 `pinNativeDark` 把该属性钉成 `dark`。不要删这个钉：删了弹出菜单会回到默认浅色。
+「应用 / 编辑」点开的下拉是 Electron 原生 `Menu.popup`，不在 DOM 里，**CSS token 改不了它的颜色**；Electron 也没有改菜单背景色的接口（`Menu.setHighlightColors` 只改悬停高亮）。桌面 preload 只把 `html[data-ds-theme-source]` 镜像到 `nativeTheme.themeSource`，所以它只跟浅 / 深两档，即跟「设置 → 外观」，不跟主题。
 
-- DSH 外观为固定的 light / dark 时才钉；`system` 时不钉——强改会翻转 `prefers-color-scheme`，DSH 主题运行时在 system 模式下跟着翻转，会形成反馈循环。
-- 主题切换（presenter 重写 `data-ds-theme-source`）时由 MutationObserver 重新钉住，切到 `original` 或卸载时恢复 presenter 的值。
-- 原生菜单只能跟浅 / 深两种模式，不能染成主题的藏青或奶油色；这是 Electron 原生菜单的边界。
+2026-12-29 试过把 `data-ds-theme-source` 钉成 `dark` 来让它变深色，视觉上是纯黑，被否掉了；代码已回退。**不要再钉**：一是黑得难看，二是外观选「跟随系统」时会翻转 `prefers-color-scheme`，跟 DSH 主题运行时的 system 分支互相打架。
 
 **不要**用哈希类名选择器。CSS module 的类名在运行时才哈希，`[class*="sidebarCol"]` 这种子串匹配才稳。
 
