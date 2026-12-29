@@ -31,6 +31,9 @@ window.__ModuleLoader__.load({
     /** The DOM event the picker raises after it changes the selection. */
     const CHANGE_EVENT = 'dsh-contrast-theme:change'
 
+    /** Root attribute the desktop preload mirrors into Electron's nativeTheme. */
+    const NATIVE_THEME_ATTRIBUTE = 'data-ds-theme-source'
+
     /** Read the stored theme id, falling back to the collection default. */
     const readStored = () => {
       try {
@@ -46,6 +49,48 @@ window.__ModuleLoader__.load({
         window.localStorage.setItem(STORAGE_KEY, id)
       } catch {
         /* storage can be unavailable; the in-memory choice still applies */
+      }
+    }
+
+    /**
+     * Make the desktop shell's native popup menus dark while a dark-frame
+     * theme is active. The menus opened by the caption bar's «应用» / «编辑»
+     * buttons are native Electron menus, not DOM: CSS tokens cannot reach
+     * them, and the desktop preload only mirrors `html[data-ds-theme-source]`
+     * into `nativeTheme.themeSource`. Pin that attribute to `dark` and watch
+     * it, because the DSH theme presenter rewrites it on every theme change.
+     *
+     * Skipped while the DSH preference is `system`: forcing dark would flip
+     * `prefers-color-scheme`, which the DSH theme runtime follows in system
+     * mode, sending the presenter and this pin into a feedback loop.
+     * @param themeLayer - the injected theme service.
+     * @returns a disposer restoring the presenter's own value.
+     */
+    const pinNativeDark = (themeLayer) => {
+      const root = document.documentElement
+      let pinned = false
+      const sync = () => {
+        if (!root.hasAttribute('data-windows-titlebar')) return
+        if (themeLayer.getTheme().preference === 'system') return
+        if (root.getAttribute(NATIVE_THEME_ATTRIBUTE) !== 'dark') {
+          root.setAttribute(NATIVE_THEME_ATTRIBUTE, 'dark')
+        }
+        pinned = true
+      }
+      sync()
+      const observer = new MutationObserver(sync)
+      observer.observe(root, {
+        attributes: true,
+        attributeFilter: [NATIVE_THEME_ATTRIBUTE, 'data-windows-titlebar'],
+      })
+      return () => {
+        observer.disconnect()
+        if (!pinned) return
+        const snapshot = themeLayer.getTheme()
+        const source = snapshot.preference === 'system' ? 'system' : snapshot.active.colorScheme
+        if (root.getAttribute(NATIVE_THEME_ATTRIBUTE) !== source) {
+          root.setAttribute(NATIVE_THEME_ATTRIBUTE, source)
+        }
       }
     }
 
@@ -69,6 +114,9 @@ window.__ModuleLoader__.load({
       }
       if (theme.mount != null) {
         disposers.push(theme.mount())
+      }
+      if (theme.nativeTheme === 'dark') {
+        disposers.push(pinNativeDark(themeLayer))
       }
       return () => {
         for (const dispose of disposers.reverse()) {

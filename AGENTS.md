@@ -79,6 +79,14 @@
 
 奶油色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回深色，避免浅字压浅底。
 
+### 标题栏的原生弹出菜单
+
+「应用 / 编辑」点开的下拉是 Electron 原生 `Menu.popup`，不在 DOM 里，**CSS token 改不了它的颜色**。桌面 preload 只把 `html[data-ds-theme-source]` 镜像到 `nativeTheme.themeSource`，所以深色框架主题（`nativeTheme: 'dark'`）由 `client.js` 的 `pinNativeDark` 把该属性钉成 `dark`。不要删这个钉：删了弹出菜单会回到默认浅色。
+
+- DSH 外观为固定的 light / dark 时才钉；`system` 时不钉——强改会翻转 `prefers-color-scheme`，DSH 主题运行时在 system 模式下跟着翻转，会形成反馈循环。
+- 主题切换（presenter 重写 `data-ds-theme-source`）时由 MutationObserver 重新钉住，切到 `original` 或卸载时恢复 presenter 的值。
+- 原生菜单只能跟浅 / 深两种模式，不能染成主题的藏青或奶油色；这是 Electron 原生菜单的边界。
+
 **不要**用哈希类名选择器。CSS module 的类名在运行时才哈希，`[class*="sidebarCol"]` 这种子串匹配才稳。
 
 ### 三原色窗口按钮

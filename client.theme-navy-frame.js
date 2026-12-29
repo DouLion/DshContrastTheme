@@ -276,6 +276,7 @@ window.__ModuleLoader__.load({
       tokens: TOKENS,
       style: STYLE,
       mount: frame.mountCaptions({ minimize: MINT.hi, maximize: GOLD.hi, close: RED.hi }),
+      nativeTheme: 'dark',
     }
   },
 })

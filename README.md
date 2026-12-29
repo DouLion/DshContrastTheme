@@ -94,6 +94,8 @@ Gruvbox 官方的 Light / Dark。和 Catppuccin 正好相反的方向：暖棕�
 
 浅色填充的控件（如「新会话」胶囊）在同一子树里把墨色改回来，浅色 / 深色各一份，避免浅字压浅底。
 
+标题栏「应用」「编辑」点开后的下拉是 Electron 原生菜单，不在 DOM 里，CSS token 够不着。深框架主题生效时会把 `html[data-ds-theme-source]` 钉成 `dark`，让桌面壳把 Electron `nativeTheme` 切到深色；切回 `original` 或卸载插件时恢复。DSH 外观选「跟随系统」时不钉，菜单继续跟系统。
+
 ### 3. 三原色窗口按钮
 
 Windows 的 `titleBarOverlay` 只接受**一个** `symbolColor`，三个按钮共用一个颜色，API 层面无法分别上色。
