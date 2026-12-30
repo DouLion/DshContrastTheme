@@ -214,10 +214,23 @@ window.__ModuleLoader__.load({
      */
     /**
      * The code surfaces a theme paints: the markdown fence (`md-code-block` is
-     * the un-hashed class the fence always carries) and the tool blocks, which
-     * share the same code-panel tokens and expose these data attributes.
+     * the un-hashed class the fence always carries) and the tool blocks. Each
+     * tool block shares the same code-panel tokens (`background:
+     * --dsw-alias-markdown-code-block`, `color: --dsw-alias-label-primary`) and
+     * exposes a stable data attribute on its root.
+     *
+     *   `[data-diff]` / `[data-read]` — file diff and file read cards
+     *   `[data-terminal]`             — the run-command card
+     *   `[data-search]` / `[data-web]` — grep and web search cards
      */
-    const CODE_SURFACES = ['.md-code-block', '[data-diff]', '[data-read]']
+    const CODE_SURFACES = [
+      '.md-code-block',
+      '[data-diff]',
+      '[data-read]',
+      '[data-terminal]',
+      '[data-search]',
+      '[data-web]',
+    ]
 
     const codeBlockInk = ({ light, dark }) => [
       codeBlockRule(CODE_SURFACES.join(', '), light.surface, light.ink),

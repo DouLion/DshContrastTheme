@@ -84,7 +84,8 @@
 基础样式只在 `:root` 上声明 `--shiki-foreground: var(--dsw-alias-label-primary)`，而 `--dsw-alias-label-primary` 是声明在 `body` 上的——`:root` 上取不到，这个声明在计算值时失效，代码块文字实际继承 `.block` 的墨色（跟「外观」走）。所以只要主题把代码面板刷得跟基础配色不一致，墨色就得自己管：
 
 - 深框架主题在**两种**外观下都把代码面板刷深，浅色外观下基础墨色还是深墨色 → 黑字压深底；
-- `client.frame.js` 的 `codeBlockInk({ light, dark })` 在代码面板子树（`.md-code-block`、`[data-diff]`、`[data-read]`）重声明 `--dsw-alias-label-*` 与 `--shiki-*`（含语法配色）；
+- `client.frame.js` 的 `codeBlockInk({ light, dark })` 在代码面板子树重声明 `--dsw-alias-label-*` 与 `--shiki-*`（含语法配色）；
+- 子树的稳定入口是 `.md-code-block`（markdown 代码块）与各工具卡根节点上的 data 属性：`[data-diff]`、`[data-read]`、`[data-terminal]`（运行命令）、`[data-search]`、`[data-web]`。**新增代码类卡片记得补进 `CODE_SURFACES`**，否则会重现黑字压深底；
 - 面板是浅色还是深色，由 `surface: 'light' | 'dark'` 决定用哪套语法配色，别在主题文件里手写 `--shiki-*`。
 
 ### 标题栏的原生弹出菜单（改不了，别在这里折腾）
